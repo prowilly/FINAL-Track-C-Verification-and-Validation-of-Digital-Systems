@@ -1,0 +1,5 @@
+# Generated simulation artifacts, not source or intentional evidence.
+sim_build*/
+__pycache__/
+*.pyc
+results.xml
