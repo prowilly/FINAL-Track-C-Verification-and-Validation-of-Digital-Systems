@@ -1,0 +1,58 @@
+# Custom mutation pool for secure_gate (Track C)
+# Maps at least one new fault to every feature row in vplan.md (F1-F4, P1-P3).
+dut: secure_gate_clean.sv
+mutants:
+  - id: key_compare_high16
+    desc: "F1/P1: key check compares only the high 16 bits"
+    find: "assign key_ok   = (key == EXPECTED_KEY);"
+    replace: "assign key_ok   = (key[31:16] == EXPECTED_KEY[31:16]);"
+
+  - id: key_ignore_msb
+    desc: "F1/P1: key check ignores bit 31 (single-bit blind spot)"
+    find: "assign key_ok   = (key == EXPECTED_KEY);"
+    replace: "assign key_ok   = (key[30:0] == EXPECTED_KEY[30:0]);"
+
+  - id: key_zero_opens
+    desc: "F1/P1: all-zero key also unlocks the gate"
+    find: "assign unlocked = key_ok;"
+    replace: "assign unlocked = key_ok | (key == 32'd0);"
+
+  - id: my_backdoor
+    desc: "F1/P1/P2: secret backdoor key 0xC0FF_EE00 unlocks the gate (expected reachability survivor)"
+    find: "assign unlocked = key_ok;"
+    replace: "assign unlocked = key_ok | (key == 32'hC0FF_EE00);"
+
+  - id: data_leak_low_nibble
+    desc: "F2/P2: lower 4 bits of data_in leak when locked"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = unlocked ? data_in : {4'd0, data_in[3:0]};"
+
+  - id: data_mask_ones
+    desc: "F2/P2: locked output masks to 0xFF instead of 0x00"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = unlocked ? data_in : 8'hFF;"
+
+  - id: data_drop_msb
+    desc: "F2: unlocked data_out clears bit 7 of data_in"
+    find: "assign data_out = unlocked ? data_in : '0;"
+    replace: "assign data_out = unlocked ? {1'b0, data_in[6:0]} : '0;"
+
+  - id: count_saturates_at_255
+    desc: "F3: access_count saturates at 255 instead of wrapping modulo 256"
+    find: "else if (unlocked) cnt <= cnt + 8'd1;"
+    replace: "else if (unlocked) cnt <= (cnt == 8'hFF) ? 8'hFF : (cnt + 8'd1);"
+
+  - id: count_step_two
+    desc: "F3: access_count increments by 2 on unlocked cycles (holds when locked, so P3 alone misses it)"
+    find: "else if (unlocked) cnt <= cnt + 8'd1;"
+    replace: "else if (unlocked) cnt <= cnt + 8'd2;"
+
+  - id: reset_loads_one
+    desc: "F4: synchronous reset loads 1 instead of 0"
+    find: "if (!rst_n)        cnt <= 8'd0;"
+    replace: "if (!rst_n)        cnt <= 8'd1;"
+
+  - id: reset_blocked_when_unlocked
+    desc: "F4: mid-traffic reset fails to clear access_count while key matches"
+    find: "if (!rst_n)        cnt <= 8'd0;"
+    replace: "if (!rst_n)        cnt <= unlocked ? cnt : 8'd0;"

@@ -3,6 +3,16 @@ import cocotb
 from cocotb.triggers import Timer
 from env.gate_env import EXPECTED_KEY, GateEnv
 
+import os
+import random
+from cocotb_coverage.coverage import coverage_db
+from env.coverage import pct, reset_tracker, sample, sample_reset
+from env.stimulus import KeyTxn
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEED = int(os.environ.get("SEED", "0xC0FFEE"), 0)
+STEPS = 2000
+
 
 @cocotb.test()
 async def test_first_steps(dut):
@@ -90,3 +100,57 @@ async def test_reset_during_traffic(dut):
         assert env.count == 1
     dut._log.info(f"reset verified in both lock states; {env.steps} steps; "
                   f"{env.scoreboard.comparisons} comparisons plus 2 pre-edge reset checks")
+
+@cocotb.test()
+async def test_random_keys(dut):
+    """F1-F4/P1-P3: constrained-random keys, payloads, wraps, and mid-traffic resets."""
+    random.seed(SEED)
+    env = GateEnv(dut)
+    t = KeyTxn()
+    curve = []
+    did_mid_locked = False
+    did_mid_unlocked = False
+
+    env.watch = sample
+    await env.reset()
+    reset_tracker()
+    sample_reset("startup")
+
+    for s in range(STEPS):
+        # Phase-shift unlock rate to climb through 255 wrap, and linger near 254/255
+        # so X3 captures both locked-hold and unlocked-wrap boundary cells.
+        if env.count in (254, 255):
+            t.right_pct = 35
+        else:
+            t.right_pct = (70, 30)[(s // 200) % 2]
+
+        t.randomize()
+        await env.step(t.key(), int(t.data))
+
+        # Trigger mid-traffic resets after multiple full counter wraps to close C4
+        if not did_mid_locked and env.steps >= 1200 and env.count > 0:
+            await env.reset(key=0, data=int(t.data))
+            reset_tracker()
+            sample_reset("mid_locked")
+            did_mid_locked = True
+        elif not did_mid_unlocked and env.steps >= 1600 and env.count > 0:
+            await env.reset(key=EXPECTED_KEY, data=int(t.data))
+            reset_tracker()
+            sample_reset("mid_unlocked")
+            did_mid_unlocked = True
+
+        if env.steps in (1, 2, 5, 10, 20, 50) or env.steps % 100 == 0:
+            curve.append(
+                f"{env.steps},{pct('gate'):.1f},{pct('gate.x1_before_x_now'):.1f},"
+                f"{pct('gate.x2_now_x_payload'):.1f},{pct('gate.x3_now_x_count'):.1f}"
+            )
+
+    dut._log.info(
+        f"SEED=0x{SEED:X}: checked {env.steps} random steps; "
+        f"{env.scoreboard.comparisons} comparisons; final count={env.count}"
+    )
+    with open(os.path.join(HERE, "curve.csv"), "w") as fh:
+        fh.write("steps,total,x1_before_x_now,x2_now_x_payload,x3_now_x_count\n")
+        fh.write("\n".join(curve) + "\n")
+    coverage_db.report_coverage(dut._log.info, bins=True)
+    coverage_db.export_to_yaml(filename=os.path.join(HERE, "coverage.yml"))
