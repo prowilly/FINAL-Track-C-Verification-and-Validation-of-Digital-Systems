@@ -1,0 +1,113 @@
+gate:
+  cover_percentage: 100.0
+  coverage: 36
+  size: 36
+  type: <class 'cocotb_coverage.coverage.CoverItem'>
+gate.before:
+  at_least: 1
+  bins:_hits:
+    locked: 989
+    unlocked: 1011
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.c1_key_hamming:
+  at_least: 1
+  bins:_hits:
+    '0': 1012
+    '1': 166
+    2-4: 151
+    5-32: 671
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.c2_payload:
+  at_least: 1
+  bins:_hits:
+    '0x00': 190
+    '0xFF': 210
+    other: 1600
+  cover_percentage: 100.0
+  coverage: 3
+  size: 3
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.c3_count:
+  at_least: 1
+  bins:_hits:
+    '0': 8
+    1-253: 1981
+    '254': 7
+    '255': 4
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.c4_reset:
+  at_least: 1
+  bins:_hits:
+    mid_locked: 1
+    mid_unlocked: 1
+    startup: 1
+  cover_percentage: 100.0
+  coverage: 3
+  size: 3
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.now:
+  at_least: 1
+  bins:_hits:
+    locked: 988
+    unlocked: 1012
+  cover_percentage: 100.0
+  coverage: 2
+  size: 2
+  type: <class 'cocotb_coverage.coverage.CoverPoint'>
+  weight: 1
+gate.x1_before_x_now:
+  at_least: 1
+  bins:_hits:
+    ('locked', 'locked'): 560
+    ('locked', 'unlocked'): 429
+    ('unlocked', 'locked'): 428
+    ('unlocked', 'unlocked'): 583
+  cover_percentage: 100.0
+  coverage: 4
+  size: 4
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
+gate.x2_now_x_payload:
+  at_least: 1
+  bins:_hits:
+    ('locked', '0x00'): 85
+    ('locked', '0xFF'): 100
+    ('locked', 'other'): 803
+    ('unlocked', '0x00'): 105
+    ('unlocked', '0xFF'): 110
+    ('unlocked', 'other'): 797
+  cover_percentage: 100.0
+  coverage: 6
+  size: 6
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
+gate.x3_now_x_count:
+  at_least: 1
+  bins:_hits:
+    ('locked', '0'): 3
+    ('locked', '1-253'): 978
+    ('locked', '254'): 5
+    ('locked', '255'): 2
+    ('unlocked', '0'): 5
+    ('unlocked', '1-253'): 1003
+    ('unlocked', '254'): 2
+    ('unlocked', '255'): 2
+  cover_percentage: 100.0
+  coverage: 8
+  size: 8
+  type: <class 'cocotb_coverage.coverage.CoverCross'>
+  weight: 1
