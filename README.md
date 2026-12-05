@@ -81,3 +81,7 @@ The team submission is one ZIP containing the contents of `code/capstone/trojan/
 ## Licensing
 
 The course starter materials retain their supplied licenses: [MIT](LICENSE-MIT.txt) and [text license](LICENSE-TEXT.txt).
+
+## AI Disclosure
+
+ChatGPT was used to assist with verification planning, testbench and test development, troubleshooting, and project documentation, including this README. The team is responsible for reviewing the generated material, validating implementation and results against the specification, and documenting individual AI-assisted contributions in [CONTRIBUTIONS.md](code/capstone/trojan/CONTRIBUTIONS.md). Reported verification results are based on recorded team test runs, not AI-generated estimates.
