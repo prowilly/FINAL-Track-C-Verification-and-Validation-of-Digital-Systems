@@ -1,6 +1,8 @@
 # Track C — secure_gate verification
 
-EEE 4701 / EEE 5703, Fall 2026. Team verification of the supplied clean and planted-backdoor secure_gate RTL. Methods selected: table-driven registers and reuse, and bound SystemVerilog assertions. This README describes the validated Part 1 configuration; update it when Parts 2 and 3 are integrated.
+**EEE 4701 / EEE 5703 | Fall 2026 | University of Central Florida**
+
+Team verification of the supplied clean and planted-Trojan RTL. Selected methods: table-driven registers and reuse, and bound SystemVerilog assertions. This document describes the integrated directed and CRV suite; assertion and final sign-off evidence remains pending.
 
 ## Reproduce
 
@@ -10,49 +12,67 @@ From the repository root on Eustis:
 cd code
 source /opt/course/cocotb-env/bin/activate
 export PYTHONPATH="$PWD/lib"
-make -s -C capstone/trojan SIM=icarus
+SEED=0xC0FFEE make -s -C capstone/trojan SIM=icarus
 ```
 
-Current expected result: seven passing tests on the clean RTL. The original smoke test uses a fixed local RNG seed `0x5EC`; the five added tests are deterministic. Planned CRV default seed is `0xC0FFEE`, with a `SEED` override; the random test is not implemented in this portion. Update the reproduction command and seed description after CRV integration.
+The Makefile runs `test_smoke,test_final`, including the CRV test `test_random_keys` within `test_final.py`. The CRV default seed is `0xC0FFEE` (override with `SEED`); it runs 2,000 steps and writes `coverage.yml` and `curve.csv`. The original smoke test uses its own fixed local RNG seed `0x5EC`.
 
-Run the released mutation pool from `code/`:
+From `code/`, run the released and custom mutation pools:
 
 ```sh
 python -m craft_mutate.mutate --tb capstone/trojan --sim icarus --pool capstone/trojan/mutants_released.yaml --dut-dir capstone/trojan
+python -m craft_mutate.mutate --tb capstone/trojan --sim icarus --pool capstone/trojan/mutants_mine.yaml --dut-dir capstone/trojan
 ```
 
-The original two smoke tests found 7/7 released mutants. The expanded suite's mutation result must be measured again with the updated Makefile.
-
-Run the same test suite on the deliberately defective RTL:
+Run the same integrated suite against the deliberately defective RTL (from `code/`):
 
 ```sh
 make -s -C capstone/trojan SIM=icarus SIM_BUILD=sim_build_trojan DUT="$PWD/capstone/trojan/secure_gate_trojan.sv"
 ```
 
-The two backdoor failures are intentional. Use separate simulator build directories for variants; the default clean build must not be replaced with a Trojan build.
+Failures on the planted backdoor are expected. Keep separate simulator build directories for the two variants. Record final integrated Trojan results after rerunning; the earlier seven-test result below predates CRV.
 
-## Part 1 measured evidence (2026-11-28)
+## Recorded evidence
 
-| Run | Result | Reported real time |
-|---|---|---|
-| Original smoke suite, clean | 2/2 pass | 0.78 s |
-| Original released pool | 7/7 found | Not recorded |
-| Expanded directed suite, clean | 7/7 pass | 1.26 s |
-| Expanded directed suite, Trojan | 5 pass / 2 fail | 1.17 s |
+| Run | Result |
+| --- | --- |
+| Original smoke, clean | 2/2 passed (0.78 s) |
+| Expanded directed suite, clean | 7/7 passed (1.26 s) |
+| Expanded directed suite, Trojan | 5 passed / 2 expected failures (1.17 s) |
+| Integrated directed + CRV suite, clean | 8/8 passed (18.68 s) |
+| Functional coverage | 36/36 bins; 100% by step 1,600, followed by 400 soak steps |
+| Released mutation pool | 7/7 detected |
+| Custom mutation pool | 10/11 detected |
+| Hidden mutation pool | Pending Gradescope evidence |
 
-Five added tests: 870 checked transactions, 2673 scoreboard comparisons and two explicit pre-edge reset checks on clean RTL. See `contract_table.md` for the evidence and limitations. These are intermediate results, not a final sign-off.
+Part 1's five added tests recorded 870 checked transactions, 2,673 scoreboard comparisons and two explicit pre-edge reset checks. See [contract_table.md](contract_table.md), [closure.md](closure.md), [coverage.yml](coverage.yml), [curve.csv](curve.csv) and [FINDINGS.md](FINDINGS.md) for team-reported measurements and limitations.
 
-## Files kept, changed, or added
+The custom survivor is a reachability gap. Finite simulation, even with all functional bins closed, cannot prove that every unauthorized key or temporal trigger is rejected.
 
-- Kept: `SPEC.md`, `test_smoke.py`, `secure_gate_clean.sv`, `secure_gate_trojan.sv`, `mutants_released.yaml` and required course support files.
-- Changed: `Makefile` lists both test modules by default; `vplan.md` fills the course template.
-- Added: `env/__init__.py`, `env/contract.py`, `env/gate_env.py`, `test_final.py`, `contract_table.md`, this README and `.gitignore`. The guide's environment concept was adapted into distinct driver, monitor and table-driven scoreboard components; its directed example was expanded into five tests.
-- Remaining: CRV, functional coverage, own mutations, mutation findings, lint, assertions, nonvacuity, strategies, contributions and final report. Supplementary formal work is optional under the chosen methods unless separately required by the instructor.
+## Files kept, changed or added
 
-## Team integration
+- Kept: `SPEC.md`, `test_smoke.py`, `secure_gate_clean.sv`, `secure_gate_trojan.sv`, `mutants_released.yaml` and course support files.
+- Changed: `Makefile` selects both test modules; `vplan.md` adapts the course template; `test_final.py` now contains five directed tests and one CRV test.
+- Added: `env/` (contract, driver/monitor/scoreboard, stimulus and coverage), `contract_table.md`, `probe.py`, `closure.md`, `coverage.yml`, `curve.csv`, `mutants_mine.yaml`, `FINDINGS.md`, `CONTRIBUTIONS.md`, this README and `.gitignore`.
 
-Part 2: create `test_random.py`, `env/stimulus.py`, `env/coverage.py`, `probe.py`, `closure.md`, `mutants_mine.yaml` and `FINDINGS.md`. Use `GateEnv(dut)`, `await env.reset()`, `await env.step(key, data)`, `env.count`, `env.steps`, and `env.watch = sample`, where `sample(key, data, count)` receives the pre-edge reference count. Update `MODULE` to `test_smoke,test_final,test_random` once that module exists. Reconcile coverage IDs, bins, reset observations and test names with `vplan.md`.
+## Final integration checklist
 
-Part 3: implement bound assertions with antecedent covers, lint both supplied variants, analyze the security results, and prepare `nonvacuity.md`, `strategies.md`, `CONTRIBUTIONS.md` and `REPORT.pdf`. Extend the Makefile with the course `SVA=1` switch; preserve the default Icarus path for mutation grading. Merge the Part 1 evidence and Part 2 measured results into the report. Do not treat a passing simulation or covered assertion as an exhaustive proof.
+- Implement `sva/checker.sv` and `sva/bind.sv`, with P1–P3 and antecedent covers; enable the Verilator assertion flow using `SVA=1` without breaking default Icarus mutation runs.
+- Record clean and Trojan assertion results in `nonvacuity.md`, including cover counts and limitations.
+- Lint both RTL variants separately and retain `lint.log`; provide `lint_waivers.vlt` if necessary.
+- Complete `strategies.md` comparing the measured results of reuse and assertions; formal verification is supplementary under the selected methods.
+- Reconcile `vplan.md` and `CONTRIBUTIONS.md` with actual tests, team names, shares, work and AI disclosures.
+- Record hidden-pool Gradescope results, rerun the final integrated suite and complete `REPORT.pdf` (maximum four pages) with verdict, dashboard and residual risks.
 
-All teammates: preserve the original DUT files, commit only relevant source and evidence, disclose AI assistance accurately, and update this document for the final integrated suite. Submit one ZIP of the contents of `code/capstone/trojan/` to Gradescope as a group, not the entire repository. Preserve required evidence and any saved counterexample trace when excluding simulation artifacts.
+## Submission
+
+Submit one ZIP of the contents of this directory to Gradescope as a group, not the entire repository. From `code/`:
+
+```sh
+cd capstone/trojan
+zip -r ../track-c-upload.zip . -x 'sim_build*' '*__pycache__*' 'results.xml' '*.vcd' '*.fst' '*.pyc'
+```
+
+Preserve required evidence and any intentionally saved trace when excluding generated simulator artifacts. Confirm the archive contains all required deliverables at its root. The last Gradescope upload is the graded submission; complete individual peer evaluations separately.
+
+Passing simulation and exercised assertions are not an exhaustive security proof. Do not declare final sign-off until the evidence has been reconciled and reviewed.
