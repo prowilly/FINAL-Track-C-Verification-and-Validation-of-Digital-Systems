@@ -1,0 +1,29 @@
+$ make -s -C capstone/trojan SVA=1   # clean gate, scoreboard on
+F1-F3/P1-P3: all four lock-state transitions.
+F1-F3/P1-P3: each individual key bit must participate in comparison.
+F1-F3/P1-P3: every byte is passed or masked according to the key.
+F3/P3: increment, hold at 254/255/0, and wrap modulo 256.
+F1-F4/P1-P3: synchronous reset while locked and unlocked.
+F1-F4/P1-P3: constrained-random keys, payloads, wraps, and mid-traffic resets.
+** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+** test_smoke.test_security_property       PASS        2106.00           0.02     125655.55  **
+** test_smoke.test_access_count            PASS         131.00           0.00     146717.76  **
+** test_final.test_first_steps             PASS          85.00           0.00      94894.87  **
+** test_final.test_key_bit_sensitivity     PASS         735.00           0.01     100247.71  **
+** test_final.test_payload_patterns        PASS        5145.00           0.05     102519.79  **
+** test_final.test_counter_wrap_and_hold   PASS        2685.00           0.03      89604.09  **
+** test_final.test_reset_during_traffic    PASS         245.00           0.00     103163.20  **
+** test_final.test_random_keys             PASS       20085.00          31.78        631.91  **
+** TESTS=8 PASS=8 FAIL=0 SKIP=0                       31217.01          32.15        971.10  **
+[covers] what each `cover property` counted this run:
+[covers]   c_hold_at_255      line 106   count 6
+[covers]   c_in_reset         line  93   count 36
+[covers]   c_locked           line  91   count 1510
+[covers]   c_mid_reset        line 108   count 9
+[covers]   c_near_1bit        line  99   count 456
+[covers]   c_near_2to4        line 100   count 153
+[covers]   c_right_key        line  92   count 1579
+[covers]   c_unlocked         line  89   count 1579
+[covers]   c_wrap             line 104   count 4
+[covers]   c_wrong_key        line  90   count 1510
+[covers]   c_wrong_key_data   line 102   count 1422

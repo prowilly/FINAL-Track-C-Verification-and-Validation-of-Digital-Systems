@@ -3,3 +3,5 @@ sim_build*/
 __pycache__/
 *.pyc
 results.xml
+coverage.dat
+sim_build_sva*/

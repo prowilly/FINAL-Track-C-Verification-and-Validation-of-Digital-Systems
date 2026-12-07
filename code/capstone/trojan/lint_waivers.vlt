@@ -1,0 +1,14 @@
+`verilator_config
+// lint_waivers.vlt -- one waiver per line: the rule, where it applies, and above it, the reason.
+// Used as: verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt <file.sv>
+
+// SPEC.md: both variants share the module name secure_gate so that one testbench
+// and one Makefile run either file (DUT=...). The file names must differ, so the
+// name mismatch is by design, not a typo.
+lint_off -rule DECLFILENAME -file "*secure_gate_clean.sv"
+lint_off -rule DECLFILENAME -file "*secure_gate_trojan.sv"
+
+// sva/checker.sv is the file name the course packet and track guide prescribe
+// for the bound checker; the module is gate_checker to avoid colliding with the
+// SystemVerilog keyword `checker`. Verification code only, never synthesized.
+lint_off -rule DECLFILENAME -file "*sva/checker.sv"

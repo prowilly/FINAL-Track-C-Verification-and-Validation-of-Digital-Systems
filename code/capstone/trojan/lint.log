@@ -1,0 +1,41 @@
+# lint.log -- Track C secure_gate, Verilator 5.020 --lint-only -Wall
+# Generated from code/capstone/trojan on 2026-12-06.
+# Section 1: raw lint, no waivers.  Section 2: with lint_waivers.vlt.  Section 3: bound checker.
+
+## 1. Raw lint (no waivers)
+$ verilator --lint-only -Wall --top-module secure_gate secure_gate_clean.sv
+%Warning-DECLFILENAME: secure_gate_clean.sv:11:8: Filename 'secure_gate_clean' does not match MODULE name: 'secure_gate'
+   11 | module secure_gate #(
+      |        ^~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/DECLFILENAME?v=5.020
+                       ... Use "/* verilator lint_off DECLFILENAME */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+[exit 1]
+
+$ verilator --lint-only -Wall --top-module secure_gate secure_gate_trojan.sv
+%Warning-DECLFILENAME: secure_gate_trojan.sv:12:8: Filename 'secure_gate_trojan' does not match MODULE name: 'secure_gate'
+   12 | module secure_gate #(
+      |        ^~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/DECLFILENAME?v=5.020
+                       ... Use "/* verilator lint_off DECLFILENAME */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+[exit 1]
+
+## 2. With waivers (lint_waivers.vlt)
+$ verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_clean.sv
+[exit 0] (no output = clean)
+
+$ verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_trojan.sv
+[exit 0] (no output = clean)
+
+## 3. RTL + bound checker (sva/checker.sv, sva/bind.sv), with waivers
+$ verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_clean.sv sva/checker.sv sva/bind.sv
+[exit 0] (no output = clean)
+
+$ verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_trojan.sv sva/checker.sv sva/bind.sv
+[exit 0] (no output = clean)
+
+## Summary
+warnings found: 2 in RTL (DECLFILENAME, one per variant) + 1 in checker (DECLFILENAME)
+warnings waived: 3, all DECLFILENAME, reasons in lint_waivers.vlt
+warnings left: 0. Lint finds no fault in the backdoor variant: a backdoor is legal code.
