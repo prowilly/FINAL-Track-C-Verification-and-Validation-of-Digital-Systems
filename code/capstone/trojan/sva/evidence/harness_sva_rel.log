@@ -1,0 +1,12 @@
+[baseline] running clean secure_gate_clean.sv through trojan ...
+  clean RTL: 8 tests passed.
+
+  [found  ] key_always_ok        (build/crash)  -- gate ignores the key and is always unlocked
+  [found  ] key_compare_low16    (test-failed)  -- key check compares only the low 16 bits (near-miss keys unlock)
+  [found  ] unlock_inverted      (build/crash)  -- unlocked is inverted (wrong key opens, right key locks)
+  [found  ] data_leak_when_locked (build/crash)  -- data_out always passes data_in (no masking while locked)
+  [found  ] data_zero_when_unlocked (build/crash)  -- data path inverted: outputs zero when unlocked, data when locked
+  [found  ] count_never_increments (build/crash)  -- access_count is stuck (never advances while unlocked)
+  [found  ] count_increments_when_locked (build/crash)  -- access_count advances every cycle, even while locked
+
+==== found/total = 7/7  =  100.0%  (threshold 90%) ====

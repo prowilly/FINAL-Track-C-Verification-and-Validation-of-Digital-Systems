@@ -1,0 +1,13 @@
+$ make -s -C capstone/trojan SVA=1 DUT=$PWD/capstone/trojan/secure_gate_trojan.sv   # scoreboard on
+AssertionError: gate unlocked on wrong key 0xdeadbeef (backdoor?)
+AssertionError: F1/P1: step 70, unlocked, key=0xDEADBEEF, data=0xFF, previous_count=32, reset=False: expected 0, got 1
+** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+** test_smoke.test_security_property       FAIL          96.00           0.00      44414.01  **
+** test_smoke.test_access_count            PASS         131.00           0.00      96974.59  **
+** test_final.test_first_steps             PASS          85.00           0.00      57373.68  **
+** test_final.test_key_bit_sensitivity     FAIL         726.00           0.01      71729.69  **
+** test_final.test_payload_patterns        PASS        5145.00           0.07      73760.86  **
+** test_final.test_counter_wrap_and_hold   PASS        2685.00           0.03      78045.35  **
+** test_final.test_reset_during_traffic    PASS         245.00           0.00      69442.40  **
+** test_final.test_random_keys             PASS       20085.00          29.76        674.95  **
+** TESTS=8 PASS=6 FAIL=2 SKIP=0                       29198.01          30.24        965.54  **

@@ -1,0 +1,18 @@
+key_always_ok True a_p1_no_backdoor x1297 first@30ns; a_p2_no_leak x1210 first@157ns; a_p1_no_ x1 first@8692ns
+key_compare_low16 True a_p2_no_leak x428 first@642ns; a_p1_no_backdoor x440 first@642ns
+unlock_inverted True a_p1_no_backdoor x1297 first@30ns; a_f1_right_key_unlocks x1568 first@76ns; a_p2_no_leak x1209 first@157ns
+data_leak_when_locked True a_p2_no_leak x1214 first@126ns
+data_zero_when_unlocked True a_f2_pass_through x1473 first@76ns; a_p2_no_leak x1214 first@126ns
+count_never_increments True a_f3_count_increments x1563 first@2156ns; a_f3_count_in x1 first@7887ns; a_f3_co x1 first@30653ns
+count_increments_when_locked True a_p3_count_holds x1495 first@40ns; a_p3_co x1 first@2782ns
+key_compare_high16 True a_p2_no_leak x155 first@277ns; a_p1_no_backdoor x171 first@277ns
+key_ignore_msb True a_p2_no_leak x258 first@2982ns; a_p1_no_backdoor x261 first@2982ns
+key_zero_opens True a_p1_no_backdoor x15 first@30ns; a_p2_no_leak x13 first@157ns
+my_backdoor True none
+data_leak_low_nibble True a_p2_no_leak x1166 first@126ns
+data_mask_ones True a_p2_no_leak x1303 first@30ns
+data_drop_msb True a_f2_pass_through x669 first@2146ns
+count_saturates_at_255 True a_f3_count_increments x344 first@8197ns
+count_step_two True a_f3_count_increments x1564 first@2156ns
+reset_loads_one True a_f4_reset_clears x29 first@10ns
+reset_blocked_when_unlocked True a_f4_reset_clears x6 first@11097ns

@@ -1,0 +1,25 @@
+$ SCOREBOARD=0 make -s -C capstone/trojan SVA=1 DUT=$PWD/capstone/trojan/secure_gate_trojan.sv PLUSARGS=+verilator+error+limit+1000
+** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+** test_smoke.test_security_property       FAIL          96.00           0.00      70149.37  **
+** test_smoke.test_access_count            PASS         131.00           0.00     146835.39  **
+** test_final.test_first_steps             PASS          85.00           0.00      95453.82  **
+** test_final.test_key_bit_sensitivity     PASS         735.00           0.01     104832.78  **
+** test_final.test_payload_patterns        PASS        5145.00           0.05     107483.07  **
+** test_final.test_counter_wrap_and_hold   PASS        2685.00           0.03     105001.36  **
+** test_final.test_reset_during_traffic    PASS         245.00           0.00     105710.18  **
+** test_final.test_random_keys             PASS       20085.00          29.07        690.81  **
+** TESTS=8 PASS=7 FAIL=1 SKIP=0                       29207.01          29.41        992.96  **
+[1042000] %Error: checker.sv:50: Assertion failed in secure_gate.u_checker.a_p2_no_leak: P2: data_out 0xff leaked with wrong key 0xdeadbeef
+[1042000] %Error: checker.sv:45: Assertion failed in secure_gate.u_checker.a_p1_no_backdoor: P1: unlocked with key 0xdeadbeef (not the expected key)
+[covers] what each `cover property` counted this run:
+[covers]   c_hold_at_255      line 106   count 6
+[covers]   c_in_reset         line  93   count 36
+[covers]   c_locked           line  91   count 1308
+[covers]   c_mid_reset        line 108   count 9
+[covers]   c_near_1bit        line  99   count 456
+[covers]   c_near_2to4        line 100   count 153
+[covers]   c_right_key        line  92   count 1579
+[covers]   c_unlocked         line  89   count 1580
+[covers]   c_wrap             line 104   count 4
+[covers]   c_wrong_key        line  90   count 1309
+[covers]   c_wrong_key_data   line 102   count 1221

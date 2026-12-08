@@ -1,0 +1,13 @@
+$ make -s -C capstone/trojan SIM=icarus SIM_BUILD=sim_build_trojan DUT=$PWD/capstone/trojan/secure_gate_trojan.sv
+AssertionError: gate unlocked on wrong key 0xdeadbeef (backdoor?)
+AssertionError: F1/P1: step 70, unlocked, key=0xDEADBEEF, data=0xFF, previous_count=32, reset=False: expected 0, got 1
+** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+** test_smoke.test_security_property       FAIL          96.00           0.00      67087.20  **
+** test_smoke.test_access_count            PASS         131.00           0.00     145590.36  **
+** test_final.test_first_steps             PASS          85.00           0.00      87791.19  **
+** test_final.test_key_bit_sensitivity     FAIL         726.00           0.01      99297.88  **
+** test_final.test_payload_patterns        PASS        5145.00           0.05      99394.77  **
+** test_final.test_counter_wrap_and_hold   PASS        2685.00           0.03      97696.00  **
+** test_final.test_reset_during_traffic    PASS         245.00           0.00      93283.29  **
+** test_final.test_random_keys             PASS       20085.00          30.34        661.99  **
+** TESTS=8 PASS=6 FAIL=2 SKIP=0                       29198.01          30.68        951.56  **

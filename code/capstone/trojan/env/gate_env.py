@@ -1,4 +1,6 @@
 """Reusable driver, monitor, and table-driven scoreboard for secure_gate."""
+import os
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
@@ -23,12 +25,20 @@ class GateMonitor:
                 for r in RULES if r.phase == phase}
 
 class GateScoreboard:
+    # SCOREBOARD=0 turns the comparisons off (the reference count is still
+    # tracked) so that an SVA=1 run measures the bound checker alone against
+    # the same stimulus. Default is on; Gradescope never sets it. Part 3
+    # evidence only: see strategies.md.
+    ENABLED = os.environ.get("SCOREBOARD", "1") != "0"
+
     def __init__(self):
         self.count = 0
         self.comparisons = 0
 
     def check(self, phase, txn, observed, step):
         for rule in RULES:
+            if not self.ENABLED:
+                break
             if rule.phase != phase:
                 continue
             want = rule.expected(txn)

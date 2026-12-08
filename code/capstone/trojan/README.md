@@ -2,7 +2,7 @@
 
 **EEE 4701 / EEE 5703 | Fall 2026 | University of Central Florida**
 
-Team verification of the supplied clean and planted-Trojan RTL. Selected methods: table-driven registers and reuse, and bound SystemVerilog assertions. This document describes the integrated directed and CRV suite; assertion and final sign-off evidence remains pending.
+Team verification of the supplied clean and planted-Trojan RTL. Selected methods: table-driven registers and reuse, and bound SystemVerilog assertions. This document describes the integrated directed and CRV suite, the bound assertion checker and lint; hidden-pool results and the final sign-off report remain pending.
 
 ## Reproduce
 
@@ -30,7 +30,20 @@ Run the same integrated suite against the deliberately defective RTL (from `code
 make -s -C capstone/trojan SIM=icarus SIM_BUILD=sim_build_trojan DUT="$PWD/capstone/trojan/secure_gate_trojan.sv"
 ```
 
-Failures on the planted backdoor are expected. Keep separate simulator build directories for the two variants. Record final integrated Trojan results after rerunning; the earlier seven-test result below predates CRV.
+Failures on the planted backdoor are expected. Keep separate simulator build directories for the two variants.
+
+Run the bound SVA checker (Verilator; default runs stay on Icarus), from `code/`:
+
+```sh
+make -s -C capstone/trojan SVA=1                                                  # clean gate
+python demos/wk07-s1-sva/show_covers.py capstone/trojan/coverage.dat             # cover counts
+SCOREBOARD=0 make -s -C capstone/trojan SVA=1 DUT="$PWD/capstone/trojan/secure_gate_trojan.sv" \
+    PLUSARGS=+verilator+error+limit+1000                                          # checker alone, trojan
+SVA=1 python -m craft_mutate.mutate --tb capstone/trojan --sim verilator --timeout 300 \
+    --pool capstone/trojan/mutants_mine.yaml --dut-dir capstone/trojan            # harness with checker
+```
+
+`SCOREBOARD=0` (default on) turns the Python comparisons off so the checker is measured alone on the same stimulus. Lint, from `capstone/trojan/`: `verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_clean.sv` (and the same for the Trojan file); results in `lint.log`.
 
 ## Recorded evidence
 
@@ -39,7 +52,13 @@ Failures on the planted backdoor are expected. Keep separate simulator build dir
 | Original smoke, clean | 2/2 passed (0.78 s) |
 | Expanded directed suite, clean | 7/7 passed (1.26 s) |
 | Expanded directed suite, Trojan | 5 passed / 2 expected failures (1.17 s) |
-| Integrated directed + CRV suite, clean | 8/8 passed (18.68 s) |
+| Integrated directed + CRV suite, clean | 8/8 passed (18.68 s team-recorded; 26–29 s in the Part 3 rerun) |
+| Integrated suite, Trojan (Icarus) | 6 passed / 2 expected failures, both on key `0xDEADBEEF` |
+| Bound SVA checker, clean (`SVA=1`) | 8/8 passed; 7 asserts hold; all 11 covers non-zero (`nonvacuity.md`) |
+| Bound SVA checker alone, Trojan | P1 and P2 fail at 1042 ns on `0xDEADBEEF`; P3 holds |
+| Released pool, checker alone (`SVA=1 SCOREBOARD=0`) | 7/7 detected |
+| Custom pool, checker alone | 10/11 detected (`my_backdoor` survives) |
+| Lint (`-Wall`) | 3 DECLFILENAME warnings, all waived with reasons; 0 left |
 | Functional coverage | 36/36 bins; 100% by step 1,600, followed by 400 soak steps |
 | Released mutation pool | 7/7 detected |
 | Custom mutation pool | 10/11 detected |
@@ -52,15 +71,15 @@ The custom survivor is a reachability gap. Finite simulation, even with all func
 ## Files kept, changed or added
 
 - Kept: `SPEC.md`, `test_smoke.py`, `secure_gate_clean.sv`, `secure_gate_trojan.sv`, `mutants_released.yaml` and course support files.
-- Changed: `Makefile` selects both test modules; `vplan.md` adapts the course template; `test_final.py` now contains five directed tests and one CRV test.
-- Added: `env/` (contract, driver/monitor/scoreboard, stimulus and coverage), `contract_table.md`, `probe.py`, `closure.md`, `coverage.yml`, `curve.csv`, `mutants_mine.yaml`, `FINDINGS.md`, `CONTRIBUTIONS.md`, this README and `.gitignore`.
+- Changed: `Makefile` selects both test modules and adds the `SVA=1` switch; `vplan.md` adapts the course template; `test_final.py` now contains five directed tests and one CRV test; `env/gate_env.py` adds the opt-in `SCOREBOARD=0` switch (default unchanged).
+- Added: `env/` (contract, driver/monitor/scoreboard, stimulus and coverage), `contract_table.md`, `probe.py`, `closure.md`, `coverage.yml`, `curve.csv`, `mutants_mine.yaml`, `FINDINGS.md`, `CONTRIBUTIONS.md`, this README and `.gitignore`; Part 3: `sva/checker.sv`, `sva/bind.sv`, `sva/which_assert.py`, `sva/evidence/`, `nonvacuity.md`, `strategies.md`, `lint.log`, `lint_waivers.vlt`.
 
 ## Final integration checklist
 
-- Implement `sva/checker.sv` and `sva/bind.sv`, with P1–P3 and antecedent covers; enable the Verilator assertion flow using `SVA=1` without breaking default Icarus mutation runs.
-- Record clean and Trojan assertion results in `nonvacuity.md`, including cover counts and limitations.
-- Lint both RTL variants separately and retain `lint.log`; provide `lint_waivers.vlt` if necessary.
-- Complete `strategies.md` comparing the measured results of reuse and assertions; formal verification is supplementary under the selected methods.
+- [x] `sva/checker.sv` and `sva/bind.sv` with P1–P3, F1–F4 and antecedent covers; `SVA=1` Verilator flow; default Icarus runs unchanged.
+- [x] Clean and Trojan assertion results in `nonvacuity.md`, with cover counts and limitations.
+- [x] Lint of both RTL variants in `lint.log`, with `lint_waivers.vlt`.
+- [x] `strategies.md` comparing the measured results of reuse and assertions.
 - Reconcile `vplan.md` and `CONTRIBUTIONS.md` with actual tests, team names, shares, work and AI disclosures.
 - Record hidden-pool Gradescope results, rerun the final integrated suite and complete `REPORT.pdf` (maximum four pages) with verdict, dashboard and residual risks.
 

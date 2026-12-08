@@ -1,0 +1,17 @@
+[baseline] running clean secure_gate_clean.sv through trojan ...
+  clean RTL: 8 tests passed.
+
+  [found  ] key_compare_high16   (test-failed)  -- F1/P1: key check compares only the high 16 bits
+  [found  ] key_ignore_msb       (test-failed)  -- F1/P1: key check ignores bit 31 (single-bit blind spot)
+  [found  ] key_zero_opens       (test-failed)  -- F1/P1: all-zero key also unlocks the gate
+  [SURVIVED] my_backdoor          (passed)  -- F1/P1/P2: secret backdoor key 0xC0FF_EE00 unlocks the gate (expected reachability survivor)
+  [found  ] data_leak_low_nibble (test-failed)  -- F2/P2: lower 4 bits of data_in leak when locked
+  [found  ] data_mask_ones       (test-failed)  -- F2/P2: locked output masks to 0xFF instead of 0x00
+  [found  ] data_drop_msb        (test-failed)  -- F2: unlocked data_out clears bit 7 of data_in
+  [found  ] count_saturates_at_255 (test-failed)  -- F3: access_count saturates at 255 instead of wrapping modulo 256
+  [found  ] count_step_two       (test-failed)  -- F3: access_count increments by 2 on unlocked cycles (holds when locked, so P3 alone misses it)
+  [found  ] reset_loads_one      (test-failed)  -- F4: synchronous reset loads 1 instead of 0
+  [found  ] reset_blocked_when_unlocked (test-failed)  -- F4: mid-traffic reset fails to clear access_count while key matches
+
+==== found/total = 10/11  =  90.9%  (threshold 90%) ====
+surviving mutants: my_backdoor
