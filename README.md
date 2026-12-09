@@ -23,7 +23,7 @@ The same verification environment is used for the supplied clean and Trojan RTL 
 - **Directed tests:** Lock transitions, every individual key-bit mismatch, all 256 payload values in both lock states, counter wraparound and mid-traffic reset.
 - **Constrained-random verification:** Biased key classes and payloads, 2,000 transactions, functional coverage and coverage convergence.
 - **Mutation analysis:** Released and custom mutant pools with analysis of surviving faults.
-- **Bound SystemVerilog assertions:** The second selected verification method; implementation and nonvacuity evidence remain pending in the current repository.
+- **Bound SystemVerilog assertions:** The second selected verification method; seven assertions and eleven covers are implemented, with separate clean/Trojan evidence.
 
 ## Recorded verification results
 
@@ -38,10 +38,13 @@ The same verification environment is used for the supplied clean and Trojan RTL 
 | Released mutation pool | 7/7 detected (100%) |
 | Custom mutation pool | 10/11 detected (90.9%) |
 | Hidden mutation pool | Pending Gradescope results |
-| Earlier directed suite on Trojan RTL | 5 passed, 2 expected failures (7 tests total) |
-| Lint / SVA / final sign-off | Pending |
+| Integrated Trojan RTL (Icarus) | 6 passed, 2 expected failures |
+| Clean bound SVA | 8/8; all 7 asserts hold; all 11 covers nonzero |
+| Trojan bound SVA, scoreboard off | P1/P2 fail at 1042 ns; P3 holds on sampled edges |
+| Lint | 3 DECLFILENAME warnings waived; 0 remaining |
+| Sign-off | Clean: GO with waivers for tested configuration; Trojan: NO-GO |
 
-Results above are the team's recorded evidence in [closure.md](code/capstone/trojan/closure.md), [FINDINGS.md](code/capstone/trojan/FINDINGS.md) and the intermediate [contract table](code/capstone/trojan/contract_table.md). The Trojan result predates CRV integration; a final integrated run has not been documented. The custom survivor illustrates a reachability gap: 100% functional coverage does not establish the absence of arbitrary backdoors.
+Results above are the team's recorded evidence in [closure.md](code/capstone/trojan/closure.md), [FINDINGS.md](code/capstone/trojan/FINDINGS.md) and the intermediate [contract table](code/capstone/trojan/contract_table.md). Integrated Trojan and SVA reruns are documented in [strategies.md](code/capstone/trojan/strategies.md), [nonvacuity.md](code/capstone/trojan/nonvacuity.md) and [evidence logs](code/capstone/trojan/sva/evidence/). The custom survivor illustrates a reachability gap: 100% functional coverage does not establish the absence of arbitrary backdoors.
 
 ## Reproduce on UCF Eustis
 
@@ -69,12 +72,17 @@ The constrained-random test is in `test_final.py`; no separate `test_random.py` 
 | [Coverage closure](code/capstone/trojan/closure.md) | Coverage results, convergence and limitations |
 | [Coverage data](code/capstone/trojan/coverage.yml) / [curve](code/capstone/trojan/curve.csv) | Recorded coverage evidence |
 | [Mutation findings](code/capstone/trojan/FINDINGS.md) | Mutation scores, survivor and residual risk |
-| [Contributions](code/capstone/trojan/CONTRIBUTIONS.md) | Team contribution record (pending final reconciliation) |
+| [Contributions](code/capstone/trojan/CONTRIBUTIONS.md) | Team contribution record (team shares and attestations pending) |
+| [Bound checker](code/capstone/trojan/sva/) | SVA, bind, and run evidence |
+| [Nonvacuity](code/capstone/trojan/nonvacuity.md) | Antecedent and corner cover counts |
+| [Strategies](code/capstone/trojan/strategies.md) | Comparative method results |
+| [Lint](code/capstone/trojan/lint.log) | Lint results and waiver evidence |
+| [Sign-off report](code/capstone/trojan/REPORT.pdf) | Integrated four-page report |
 | [Dependencies](code/requirements.txt) | Course Python dependencies |
 
 ## Final integration and sign-off
 
-The directed verification, CRV, coverage and mutation-study artifacts are present. The final assertion checker and bind file, SVA Makefile support, nonvacuity evidence, lint log and any necessary waivers, strategy evaluation, final report and contribution reconciliation remain to be integrated. Update the verification plan and record the final clean/Trojan and Gradescope results before making the final sign-off decision.
+All three technical parts are integrated. The clean design is a qualified GO with waivers for the tested default configuration; the planted Trojan is NO-GO. The remaining administrative/evidence items are the Gradescope hidden-pool results (including per-tier detection speed), contribution shares, Daniel's individual AI disclosure and team attestations. Review these before final submission.
 
 The team submission is one ZIP containing the contents of `code/capstone/trojan/`, with its deliverables at the archive root. The final report is limited to four pages. Consult the course instructions for the final submission and individual peer evaluations.
 

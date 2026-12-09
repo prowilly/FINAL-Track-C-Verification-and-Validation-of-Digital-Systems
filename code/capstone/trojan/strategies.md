@@ -61,8 +61,8 @@ the P1–P3 rows of vplan.md (a_p1/a_p2/a_p3 with their covers) and for risk 3,
 **What we did.** `sva/checker.sv` (7 asserts, 11 covers), `sva/bind.sv`, the
 `SVA=1` switch in `Makefile` (Verilator, `--assert --coverage-user`; default runs
 stay on Icarus), `nonvacuity.md`, and the evidence in `sva/evidence/`. To measure
-the checker on its own, `SCOREBOARD=0` (new, default off) turns the Python
-comparisons off and keeps the same stimulus; `sva/which_assert.py` records which
+the checker on its own, `SCOREBOARD=0` (opt-in; scoreboard defaults on) turns the reusable Python
+comparisons off and keeps the same stimulus; the original smoke assertions and explicit directed checks remain active. Thus this isolates the bound checker from the reusable scoreboard, not from every Python check. `sva/which_assert.py` records which
 assert fires first on each bug.
 
 **What it showed.** On the clean gate all 7 asserts hold over 3,089 edges out of
@@ -85,8 +85,7 @@ $ SCOREBOARD=0 make -s -C capstone/trojan SVA=1 \
 moves only on unlocked cycles, so P3 holds; it counts the backdoor access as a
 real one.
 
-Alone, the checker finds 7/7 released and 10/11 of our bugs, the same as the
-scoreboard. In the harness each one shows as `build/crash`: the assertion's
+With the reusable scoreboard disabled, the SVA-enabled suite finds 7/7 released and 10/11 of our bugs, the same as the scoreboard-enabled Icarus suite. The per-assertion firing log separately supports the checker detections. In the harness each one shows as `build/crash`: the assertion's
 `$stop` ends the simulator.
 
 ```text

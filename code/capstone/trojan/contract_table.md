@@ -54,3 +54,8 @@ The second failure is from the reusable scoreboard, independently of the origina
 ## Handoff
 
 Use the same `GateEnv` and `RULES` in the constrained-random tests and attach coverage via `env.watch`. Add the final random suite results to this document and the comparison in `strategies.md`. Do not replace measured results with the guide's example numbers.
+
+
+## Integrated reuse result (Part 3)
+
+The same environment and test modules, now including `test_random_keys`, recorded 8/8 clean passes (28.83 s Icarus rerun) and 6/8 Trojan passes (30.68 s; the two targeted failures are expected). See `strategies.md` and `sva/evidence/icarus_trojan.log`. All 2,000 random transactions passed on the Trojan, so the known-trigger directed checks remain essential. Bound SVA with the reusable scoreboard disabled separately demonstrated P1/P2 failures and no P3 failure. The original smoke checks remain active in that diagnostic configuration.

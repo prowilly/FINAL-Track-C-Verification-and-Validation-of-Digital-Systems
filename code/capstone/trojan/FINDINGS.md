@@ -49,3 +49,7 @@ python -m craft_mutate.mutate --tb capstone/trojan --sim icarus \
 3. **Parameterization and undocumented counter overflow semantics (reachability / observability):** All verification runs use default parameters (`DW=8`, `EXPECTED_KEY=32'hA5A5_1234`) and assume modulo-256 wraparound; bugs that only appear for `DW != 8` or if the intended spec was saturation instead of wrap would not be caught.
 
 **If I had another day:** I would pair `mutants_mine.yaml` with a stateful/sequential backdoor mutant (for example, a Trojan that unlocks only after seeing a 3-cycle key sequence or after `access_count` wraps twice).
+
+## Integrated Part 3 cross-check (2026-12-08)
+
+The Part 3 reruns in `sva/evidence/harness_ic_rel.log`, `harness_ic_mine.log`, `harness_sva_rel.log`, `harness_sva_mine.log`, `harness_svaonly_rel.log` and `harness_svaonly_mine.log` confirm 7/7 released and 10/11 custom detections in all three configurations. The sole custom survivor remains `my_backdoor` (reachability). `SCOREBOARD=0` disables the reusable scoreboard, not original smoke assertions or explicit directed checks. See `which_assert.log` for independent assertion firing evidence and `strategies.md` for comparisons. The hidden pool score, per-tier results and detection times require the Gradescope results page; no values have been inferred.

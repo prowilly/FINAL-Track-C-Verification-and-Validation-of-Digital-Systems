@@ -2,7 +2,7 @@
 
 **EEE 4701 / EEE 5703 | Fall 2026 | University of Central Florida**
 
-Team verification of the supplied clean and planted-Trojan RTL. Selected methods: table-driven registers and reuse, and bound SystemVerilog assertions. This document describes the integrated directed and CRV suite, the bound assertion checker and lint; hidden-pool results and the final sign-off report remain pending.
+Team verification of the supplied clean and planted-Trojan RTL. Selected methods: table-driven registers and reuse, and bound SystemVerilog assertions. This document describes the integrated directed and CRV suite, the bound assertion checker and lint; the integrated sign-off report is prepared, with hidden-pool results pending.
 
 ## Reproduce
 
@@ -38,12 +38,12 @@ Run the bound SVA checker (Verilator; default runs stay on Icarus), from `code/`
 make -s -C capstone/trojan SVA=1                                                  # clean gate
 python demos/wk07-s1-sva/show_covers.py capstone/trojan/coverage.dat             # cover counts
 SCOREBOARD=0 make -s -C capstone/trojan SVA=1 DUT="$PWD/capstone/trojan/secure_gate_trojan.sv" \
-    PLUSARGS=+verilator+error+limit+1000                                          # checker alone, trojan
+    PLUSARGS=+verilator+error+limit+1000                                          # reusable scoreboard off, trojan
 SVA=1 python -m craft_mutate.mutate --tb capstone/trojan --sim verilator --timeout 300 \
     --pool capstone/trojan/mutants_mine.yaml --dut-dir capstone/trojan            # harness with checker
 ```
 
-`SCOREBOARD=0` (default on) turns the Python comparisons off so the checker is measured alone on the same stimulus. Lint, from `capstone/trojan/`: `verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_clean.sv` (and the same for the Trojan file); results in `lint.log`.
+`SCOREBOARD=0` (default on) turns off the reusable Python scoreboard comparisons on the same stimulus; original smoke assertions and explicit directed checks still run. Lint, from `capstone/trojan/`: `verilator --lint-only -Wall --top-module secure_gate lint_waivers.vlt secure_gate_clean.sv` (and the same for the Trojan file); results in `lint.log`.
 
 ## Recorded evidence
 
@@ -52,12 +52,12 @@ SVA=1 python -m craft_mutate.mutate --tb capstone/trojan --sim verilator --timeo
 | Original smoke, clean | 2/2 passed (0.78 s) |
 | Expanded directed suite, clean | 7/7 passed (1.26 s) |
 | Expanded directed suite, Trojan | 5 passed / 2 expected failures (1.17 s) |
-| Integrated directed + CRV suite, clean | 8/8 passed (18.68 s team-recorded; 26–29 s in the Part 3 rerun) |
+| Integrated directed + CRV suite, clean | 8/8 passed (18.68 s team-recorded; 28.83 s in the Part 3 rerun) |
 | Integrated suite, Trojan (Icarus) | 6 passed / 2 expected failures, both on key `0xDEADBEEF` |
 | Bound SVA checker, clean (`SVA=1`) | 8/8 passed; 7 asserts hold; all 11 covers non-zero (`nonvacuity.md`) |
-| Bound SVA checker alone, Trojan | P1 and P2 fail at 1042 ns on `0xDEADBEEF`; P3 holds |
-| Released pool, checker alone (`SVA=1 SCOREBOARD=0`) | 7/7 detected |
-| Custom pool, checker alone | 10/11 detected (`my_backdoor` survives) |
+| Bound SVA, Trojan (reusable scoreboard off) | P1 and P2 fail at 1042 ns on `0xDEADBEEF`; P3 holds |
+| Released pool, SVA with reusable scoreboard off (`SVA=1 SCOREBOARD=0`) | 7/7 detected |
+| Custom pool, SVA with reusable scoreboard off | 10/11 detected (`my_backdoor` survives) |
 | Lint (`-Wall`) | 3 DECLFILENAME warnings, all waived with reasons; 0 left |
 | Functional coverage | 36/36 bins; 100% by step 1,600, followed by 400 soak steps |
 | Released mutation pool | 7/7 detected |
@@ -80,8 +80,10 @@ The custom survivor is a reachability gap. Finite simulation, even with all func
 - [x] Clean and Trojan assertion results in `nonvacuity.md`, with cover counts and limitations.
 - [x] Lint of both RTL variants in `lint.log`, with `lint_waivers.vlt`.
 - [x] `strategies.md` comparing the measured results of reuse and assertions.
-- Reconcile `vplan.md` and `CONTRIBUTIONS.md` with actual tests, team names, shares, work and AI disclosures.
-- Record hidden-pool Gradescope results, rerun the final integrated suite and complete `REPORT.pdf` (maximum four pages) with verdict, dashboard and residual risks.
+- [x] Reconcile `vplan.md` and `CONTRIBUTIONS.md` with implemented tests, assertions and contributions.
+- [ ] Confirm contribution percentages, Daniel's AI disclosure and team attestations.
+- [x] Integrated clean/Trojan runs recorded; [REPORT.pdf](REPORT.pdf) contains the evidence-based sign-off.
+- [ ] Upload to Gradescope, record hidden-pool results and detection speed, reconcile the report and findings before final submission.
 
 ## Submission
 
@@ -94,4 +96,4 @@ zip -r ../track-c-upload.zip . -x 'sim_build*' '*__pycache__*' 'results.xml' '*.
 
 Preserve required evidence and any intentionally saved trace when excluding generated simulator artifacts. Confirm the archive contains all required deliverables at its root. The last Gradescope upload is the graded submission; complete individual peer evaluations separately.
 
-Passing simulation and exercised assertions are not an exhaustive security proof. Do not declare final sign-off until the evidence has been reconciled and reviewed.
+Passing simulation and exercised assertions are not an exhaustive security proof. Clean: qualified GO with waivers for the tested configuration; Trojan: NO-GO. Hidden-pool results and team approval remain outstanding.
